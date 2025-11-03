@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>💰 Meals at ₹99 | FoodieExpress</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #ff4b1f, #ff9068);
+  color: #fff;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  overflow-x: hidden;
+  animation: bgShift 8s infinite alternate ease-in-out;
+}
+@keyframes bgShift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  border-radius: 15px;
+  margin: 15px;
+}
+.logo {
+  font-size: 2em;
+  font-weight: 700;
+  color: #ffd700;
+  text-shadow: 0 0 15px #000;
+}
+.nav a {
+  color: #fff;
+  text-decoration: none;
+  margin: 0 12px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+.nav a:hover {
+  color: #ffd700;
+}
+.hero {
+  padding: 60px 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  margin: 20px auto;
+  max-width: 900px;
+  animation: fadeUp 1s ease;
+}
+@keyframes fadeUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.hero h1 {
+  font-size: 2.8rem;
+  margin-bottom: 10px;
+  text-shadow: 0 0 20px #ffd700;
+}
+.hero p {
+  font-size: 1.2rem;
+  opacity: 0.9;
+}
+.offers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 25px;
+  margin: 50px 30px;
+}
+.offer-card {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 20px;
+  overflow: hidden;
+  transition: all 0.4s ease;
+  box-shadow: 0 0 25px rgba(0,0,0,0.3);
+  position: relative;
+  cursor: pointer;
+}
+.offer-card:hover {
+  transform: scale(1.05) translateY(-8px);
+  box-shadow: 0 0 40px #ffd700;
+}
+.offer-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-bottom: 3px solid #ffd700;
+}
+.offer-content {
+  padding: 20px;
+}
+.offer-content h3 {
+  font-size: 1.3rem;
+  margin-bottom: 10px;
+  color: #ffd700;
+}
+.offer-content p {
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+.timer {
+  color: #ffea00;
+  font-weight: 600;
+  margin-top: 8px;
+  animation: pulse 1.5s infinite alternate;
+}
+@keyframes pulse {
+  0% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+button {
+  background: linear-gradient(135deg, #ffd700, #ff9900);
+  border: none;
+  border-radius: 25px;
+  color: #000;
+  padding: 10px 20px;
+  font-weight: 600;
+  margin-top: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+button:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 20px #ffd700;
+}
+footer {
+  margin-top: 50px;
+  padding: 20px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 20px;
+}
+footer p {
+  font-size: 0.9rem;
+  color: #eee;
+}
+.social-links {
+  margin-top: 15px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+.social-links a {
+  color: #fff;
+  font-size: 1.8rem;
+  transition: 0.3s;
+}
+.social-links a:hover {
+  color: #ffd700;
+}
+
+/* Added: Modal for order confirmation */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(5px);
+}
+.modal-content {
+  background: rgba(255, 255, 255, 0.95);
+  margin: 15% auto;
+  padding: 20px;
+  border-radius: 20px;
+  width: 80%;
+  max-width: 400px;
+  text-align: center;
+  color: #000;
+}
+.modal-content h2 {
+  margin-bottom: 20px;
+}
+.modal-content button {
+  margin: 10px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.confirm-btn {
+  background: #28a745;
+  color: #fff;
+}
+.cancel-btn {
+  background: #dc3545;
+  color: #fff;
+}
+
+/* Added: Toast notification */
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #28a745;
+  color: #fff;
+  padding: 15px;
+  border-radius: 10px;
+  z-index: 1001;
+  display: none;
+  animation: fadeIn 0.5s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Added: Loading spinner */
+.loading {
+  display: none;
+  position: fixed;
+  z-index: 1002;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #ffd700;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">💰 FoodieExpress</div>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="offer1.html">Big Offers</a>
+    <a href="offer2.html">Fast Delivery</a>
+    <a href="offer3.html">₹99 Meals</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>💰 Meals at Just ₹99!</h1>
+  <p>Delicious, affordable, and ready in minutes. Grab your favorite meal now!</p>
+</section>
+
+<section class="offers">
+  <div class="offer-card" data-name="🍛 Desi Thali" data-price="99" data-image="https://www.shutterstock.com/shutterstock/photos/314284553/display_1500/stock-photo-mutton-biryani-with-traditional-sides-closeup-view-from-the-top-of-delicious-mutton-lamb-314284553.jpg">
+    <img src="https://www.shutterstock.com/shutterstock/photos/314284553/display_1500/stock-photo-mutton-biryani-with-traditional-sides-closeup-view-from-the-top-of-delicious-mutton-lamb-314284553.jpg" alt="Thali">
+    <div class="offer-content">
+      <h3>🍛 Desi Thali</h3>
+      <p>Complete Indian thali with 2 curries, roti, rice & dessert — only ₹99!</p>
+      <div class="timer">Ready in 10 mins</div>
+      <button onclick="orderNow(this)">Order Now</button>
+    </div>
+  </div>
+
+  <div class="offer-card" data-name="🍔 Combo Meal" data-price="99" data-image="https://t3.ftcdn.net/jpg/01/54/14/86/360_F_154148685_yvijeC6L2SFpvqFJ5H1lunPg40FzCAf1.jpg">
+    <img src="https://t3.ftcdn.net/jpg/01/54/14/86/360_F_154148685_yvijeC6L2SFpvqFJ5H1lunPg40FzCAf1.jpg" alt="Burger Meal">
+    <div class="offer-content">
+      <h3>🍔 Combo Meal</h3>
+      <p>Classic burger + fries + drink combo at just ₹99.</p>
+      <div class="timer">Ready in 8 mins</div>
+      <button onclick="orderNow(this)">Order Now</button>
+    </div>
+  </div>
+
+  <div class="offer-card" data-name="🥗 Healthy Bowl" data-price="99" data-image="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80">
+    <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80" alt="Veg Meals">
+    <div class="offer-content">
+      <h3>🥗 Healthy Bowl</h3>
+      <p>Fresh veggies, brown rice, and tangy sauces — only ₹99!</p>
+      <div class="timer">Ready in 9 mins</div>
+      <button onclick="orderNow(this)">Order Now</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>&copy; 2025 FoodieExpress. All rights reserved.</p>
+  <div class="social-links">
+    <a href="#"><i class="fab fa-facebook"></i></a>
+    <a href="#"><i class="fab fa-instagram"></i></a>
+    <a href="#"><i class="fab fa-twitter"></i></a>
+    <a href="#"><i class="fab fa-youtube"></i></a>
+  </div>
+</footer>
+
+<!-- Added: Modal for confirmation -->
+<div id="orderModal" class="modal">
+  <div class="modal-content">
+    <h2>Add to cart? It's OK, press it goes to cart page to place order.</h2>
+    <button class="confirm-btn" onclick="confirmOrder()">Yes, Add to Cart</button>
+    <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- Added: Toast notification -->
+<div id="toast" class="toast">Item added to cart!</div>
+
+<!-- Added: Loading spinner -->
+<div id="loading" class="loading"></div>
+
+<script>
+// Added: Order Now functionality with modal confirmation
+let currentOffer = null;
+function orderNow(button) {
+  currentOffer = button.closest('.offer-card');
+  document.getElementById('orderModal').style.display = 'block';
+}
+
+function confirmOrder() {
+  if (currentOffer) {
+    // Show loading spinner
+    document.getElementById('loading').style.display = 'block';
+
+    // Simulate adding to cart (in a real app, send to server)
+    setTimeout(() => {
+      // Get offer details
+      const name = currentOffer.getAttribute('data-name');
+      const price = currentOffer.getAttribute('data-price');
+      const image = currentOffer.getAttribute('data-image');
+
+      // Retrieve existing cart from localStorage
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const existing = cart.find(c => c.name === name);
+      if (existing) existing.quantity++;
+      else cart.push({ name, price, image, quantity: 1 });
+      localStorage.setItem("cart", JSON.stringify(cart));
+
+      // Hide loading and modal
+      document.getElementById('loading').style.display = 'none';
+      closeModal();
+
+      // Show toast
+      const toast = document.getElementById('toast');
+      toast.style.display = 'block';
+      setTimeout(() => toast.style.display = 'none', 3000);
+
+      // Redirect to cart page
+      window.location.href = 'cart.html';
+    }, 2000); // Simulate delay
+  }
+}
+
+function closeModal() {
+  document.getElementById('orderModal').style.display = 'none';
+  currentOffer = null;
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+  const modal = document.getElementById('orderModal');
+  if (event.target === modal) {
+    closeModal();
+  }
+};
+</script>
+
+</body>
+</html>

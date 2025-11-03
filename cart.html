@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodieExpress | Cart</title>
+  <style>
+    * {margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif;}
+    body {
+      background: linear-gradient(135deg, #ff8a00, #e52e71);
+      background-size: 300% 300%;
+      animation: gradientMove 10s infinite alternate ease-in-out;
+      color: #fff;
+      overflow-x: hidden;
+    }
+    @keyframes gradientMove {
+      0% {background-position: 0% 50%;}
+      100% {background-position: 100% 50%;}
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 50px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 1000;
+    }
+    header h1 {font-size: 2em; font-weight: 700;}
+    nav a {
+      color: #fff; text-decoration: none; margin: 0 15px;
+      font-weight: 500; transition: 0.3s;
+    }
+    nav a:hover {color: #ffd700; transform: scale(1.1);}
+
+    .cart-container {
+      display: flex;
+      flex-wrap: wrap;
+      padding: 40px;
+      gap: 20px;
+    }
+    .cart-items {
+      flex: 2;
+      min-width: 300px;
+    }
+    .cart-item {
+      background: rgba(255,255,255,0.15);
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      transition: 0.3s;
+    }
+    .cart-item:hover {transform: scale(1.02);}
+    .cart-item img {
+      width: 80px; height: 80px; object-fit: cover;
+      border-radius: 10px; margin-right: 15px;
+    }
+    .cart-item-details {flex: 1;}
+    .cart-item-details h4 {margin-bottom: 5px;}
+    .cart-item-details p {opacity: 0.8;}
+    .quantity-controls {
+      display: flex; align-items: center; gap: 10px;
+      margin: 10px 0;
+    }
+    .quantity-controls button {
+      background: #ffd700; color: #000; border: none;
+      border-radius: 50%; width: 30px; height: 30px;
+      cursor: pointer; font-weight: bold;
+    }
+    .quantity-controls button:hover {background: #fff;}
+    .remove-btn {
+      background: #ff4d4d; color: #fff; border: none;
+      border-radius: 20px; padding: 5px 10px;
+      cursor: pointer; font-weight: 600;
+    }
+    .remove-btn:hover {background: #cc0000;}
+
+    .cart-summary {
+      flex: 1;
+      min-width: 250px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      height: fit-content;
+    }
+    .cart-summary h3 {margin-bottom: 15px; text-align: center;}
+    .summary-row {
+      display: flex; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .total {border-top: 1px solid rgba(255,255,255,0.5); padding-top: 10px; font-weight: bold;}
+    .checkout-btn {
+      width: 100%;
+      background: #ffd700; color: #000; border: none;
+      border-radius: 20px; padding: 15px;
+      cursor: pointer; font-weight: 600; font-size: 1.1em;
+      margin-top: 20px; transition: 0.3s;
+    }
+    .checkout-btn:hover {background: #fff; transform: scale(1.05);}
+    .continue-shopping {
+      text-align: center; margin-top: 20px;
+      background: rgba(255,255,255,0.2); padding: 10px;
+      border-radius: 20px; cursor: pointer;
+      transition: 0.3s;
+    }
+    .continue-shopping:hover {background: rgba(255,255,255,0.3);}
+
+    .empty-cart {
+      text-align: center;
+      padding: 100px 20px;
+      font-size: 1.5em;
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      backdrop-filter: blur(5px);
+    }
+    .modal-content {
+      background: #fff;
+      margin: 5% auto;
+      padding: 20px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 400px;
+      color: #000;
+      font-family: 'Poppins', sans-serif;
+    }
+    .modal-content h3 {margin-bottom: 20px; text-align: center; color: #333;}
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .close:hover {color: #000;}
+
+    .payment-options {
+      margin-bottom: 20px;
+    }
+    .payment-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      background: #f9f9f9;
+    }
+    .payment-option:hover {background: #e9e9e9;}
+    .payment-option.selected {border-color: #8a2be2; background: #f0e6ff;}
+    .payment-option input {margin-right: 10px;}
+    .payment-details {margin-left: 10px; flex: 1;}
+    .payment-details .discount {color: #28a745; font-weight: bold;}
+    .upi-icon {font-size: 1.5em; margin-right: 10px;}
+    .savings-msg {
+      background: #e8f5e8;
+      color: #28a745;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      margin: 10px 0;
+      font-weight: bold;
+    }
+
+    .reselling-section {
+      margin: 20px 0;
+      padding: 15px;
+      background: #f9f9f9;
+      border-radius: 10px;
+    }
+    .reselling-section h4 {margin-bottom: 10px; color: #333;}
+    .reselling-section label {display: block; margin: 5px 0;}
+
+    .price-details {
+      margin: 20px 0;
+      padding: 15px;
+      background: #f9f9f9;
+      border-radius: 10px;
+    }
+    .price-details h4 {margin-bottom: 10px; color: #333;}
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 5px 0;
+    }
+
+    .total-price {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.2em;
+      font-weight: bold;
+      margin: 20px 0;
+      padding: 10px;
+      background: #f0f0f0;
+      border-radius: 10px;
+    }
+
+    .place-order-btn {
+      width: 100%;
+      background: #8a2be2;
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 15px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1.1em;
+      transition: 0.3s;
+    }
+    .place-order-btn:hover {background: #7a1fb8;}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🍔 FoodieExpress</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="restaurant.html">Restaurants</a>
+      <a href="wishlist.html">Wishlist</a>
+      <a href="cart.html" style="color:#ffd700;">🛒 Cart</a>
+    </nav>
+  </header>
+
+  <div class="cart-container" id="cartContainer">
+    <!-- Cart items and summary will be loaded here -->
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h3>Checkout</h3>
+
+      <div class="payment-options">
+        <div class="payment-option" onclick="selectPayment('cod')" id="codOption">
+          <input type="radio" id="cod" name="payment" value="cod">
+          <div class="payment-details">
+            <strong>Cash on Delivery</strong>
+          </div>
+        </div>
+        <div class="payment-option" onclick="selectPayment('online')" id="onlineOption">
+          <input type="radio" id="online" name="payment" value="online">
+          <div class="payment-details">
+            <span class="upi-icon">📱</span> <strong>Pay Online</strong>
+            <div class="discount">Save ₹30</div>
+          </div>
+        </div>
+        <div class="savings-msg" id="savingsMsg" style="display: none;">
+          Extra savings with FoodieExpress UPI
+        </div>
+      </div>
+
+      <div class="reselling-section">
+        <h4>Reselling the order?</h4>
+        <label><input type="radio" name="reselling" value="yes"> Yes</label>
+        <label><input type="radio" name="reselling" value="no" checked> No</label>
+      </div>
+
+      <div class="price-details">
+        <h4>Price Details (1 Item)</h4>
+        <div class="price-row"><span>Total MRP:</span><span id="mrp">₹332</span></div>
+        <div class="price-row"><span>Discount:</span><span id="discountAmount">-₹30</span></div>
+        <div class="price-row"><span>Delivery Fee:</span><span>₹0</span></div>
+      </div>
+
+      <div class="total-price">
+        <span>Total:</span><span id="finalTotal">₹332</span>
+      </div>
+
+      <button class="place-order-btn" onclick="placeOrder()">Place Order</button>
+    </div>
+  </div>
+
+  <script>
+    const cartContainer = document.getElementById('cartContainer');
+    const modal = document.getElementById('checkoutModal');
+    let selectedPayment = '';
+    let totalAmount = 332; // Example total, adjust based on cart
+
+    function loadCart() {
+      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      cartContainer.innerHTML = '';
+
+      if (cart.length === 0) {
+        cartContainer.innerHTML = '<div class="empty-cart">Your cart is empty! Add some delicious items from the restaurants.</div>';
+        return;
+      }
+
+      let subtotal = 0;
+      const itemsHtml = cart.map(item => {
+  const itemTotal = item.price * item.quantity;
+  subtotal += itemTotal;
+  return `
+    <div class="cart-item">
+      <img src="${item.image || item.img}" alt="${item.name}">
+      <div class="cart-item-details">
+        <h4>${item.name}</h4>
+        <p>₹${item.price} each</p>
+        <div class="quantity-controls">
+          <button onclick="updateQuantity('${item.name}', -1)">-</button>
+          <span>${item.quantity}</span>
+          <button onclick="updateQuantity('${item.name}', 1)">+</button>
+        </div>
+        <p>Total: ₹${itemTotal}</p>
+      </div>
+      <button class="remove-btn" onclick="removeFromCart('${item.name}')">Remove</button>
+    </div>`;
+}).join('');
+
+
+      const tax = subtotal * 0.05; // 5% tax
+      const delivery = subtotal > 500 ? 0 : 50; // Free delivery over ₹500
+      totalAmount = subtotal + tax + delivery;
+
+      const summaryHtml = `
+        <div class="cart-summary">
+          <h3>Order Summary</h3>
+          <div class="summary-row"><span>Subtotal:</span><span>₹${subtotal.toFixed(2)}</span></div>
+          <div class="summary-row"><span>Tax (5%):</span><span>₹${tax.toFixed(2)}</span></div>
+          <div class="summary-row"><span>Delivery:</span><span>₹${delivery.toFixed(2)}</span></div>
+          <div class="summary-row total"><span>Total:</span><span>₹${totalAmount.toFixed(2)}</span></div>
+          <button class="checkout-btn" onclick="openModal()">Proceed to Checkout</button>
+          <div class="continue-shopping" onclick="window.location.href='restaurant.html'">Continue Shopping</div>
+        </div>`;
+
+      cartContainer.innerHTML = `<div class="cart-items">${itemsHtml}</div>${summaryHtml}`;
+    }
+
+    function updateQuantity(name, change) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const item = cart.find(c => c.name === name);
+      if (item) {
+        item.quantity += change;
+        if (item.quantity <= 0) {
+          removeFromCart(name);
+          return;
+        }
+        localStorage.setItem("cart", JSON.stringify(cart));
+        loadCart();
+      }
+    }
+
+    function removeFromCart(name) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      cart = cart.filter(c => c.name !== name);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      loadCart();
+    }
+
+    function openModal() {
+      document.getElementById('mrp').textContent = `₹${totalAmount}`;
+      document.getElementById('finalTotal').textContent = `₹${totalAmount}`;
+      document.getElementById('discountAmount').textContent = '-₹0';
+      modal.style.display = 'block';
+    }
+
+    function closeModal() {
+      modal.style.display = 'none';
+      selectedPayment = '';
+      document.querySelectorAll('input[name="payment"]').forEach(radio => radio.checked = false);
+      document.getElementById('codOption').classList.remove('selected');
+      document.getElementById('onlineOption').classList.remove('selected');
+      document.getElementById('savingsMsg').style.display = 'none';
+    }
+
+    function selectPayment(method) {
+      selectedPayment = method;
+      document.getElementById(method).checked = true;
+      document.getElementById('codOption').classList.remove('selected');
+      document.getElementById('onlineOption').classList.remove('selected');
+      if (method === 'cod') {
+        document.getElementById('codOption').classList.add('selected');
+        document.getElementById('savingsMsg').style.display = 'none';
+        document.getElementById('discountAmount').textContent = '-₹0';
+        document.getElementById('finalTotal').textContent = `₹${totalAmount}`;
+      } else if (method === 'online') {
+        document.getElementById('onlineOption').classList.add('selected');
+        document.getElementById('savingsMsg').style.display = 'block';
+        document.getElementById('discountAmount').textContent = '-₹30';
+        document.getElementById('finalTotal').textContent = `₹${totalAmount - 30}`;
+      }
+    }
+
+    function placeOrder() {
+      if (!selectedPayment) {
+        alert('Please select a payment method.');
+        return;
+      }
+      // Save order details to localStorage for the confirmation page
+      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const orderDetails = {
+        items: cart,
+                paymentMethod: selectedPayment,
+        total: selectedPayment === 'online' ? totalAmount - 30 : totalAmount,
+        estimatedTime: Math.floor(Math.random() * 16) + 30, // 30-45 minutes
+        deliveryPerson: ['Ravi Kumar', 'Priya Sharma', 'Amit Singh'][Math.floor(Math.random() * 3)],
+        location: 'Your Address' // Placeholder
+      };
+      localStorage.setItem("orderDetails", JSON.stringify(orderDetails));
+      localStorage.removeItem("cart"); // Clear cart
+      window.location.href = 'order-confirmation.html'; // Redirect
+    }
+
+    // Load cart on page load
+    loadCart();
+  </script>
+</body>
+</html>

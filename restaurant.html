@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodieExpress | Restaurants</title>
+  <style>
+    * {margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif;}
+    body {
+      background: linear-gradient(135deg, #ff8a00, #e52e71);
+      background-size: 300% 300%;
+      animation: gradientMove 10s infinite alternate ease-in-out;
+      color: #fff;
+      overflow-x: hidden;
+    }
+    @keyframes gradientMove {
+      0% {background-position: 0% 50%;}
+      100% {background-position: 100% 50%;}
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 50px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 1000;
+    }
+    header h1 {font-size: 2em; font-weight: 700;}
+    nav a {
+      color: #fff; text-decoration: none; margin: 0 15px;
+      font-weight: 500; transition: 0.3s;
+    }
+    nav a:hover {color: #ffd700; transform: scale(1.1);}
+
+    .restaurants {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 25px;
+      padding: 40px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+      transition: 0.5s;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .card:hover {transform: translateY(-8px) scale(1.05);}
+    .card img {width: 100%; height: 180px; object-fit: cover;}
+    .card-content {padding: 15px; text-align: center;}
+    .card-content h3 {margin-bottom: 5px; font-size: 1.4em;}
+    .card-content p {font-size: 0.95em; opacity: 0.8;}
+
+    .menu {display: none; padding: 40px; text-align: center;}
+    .menu.active {display: block;}
+    .menu-items {
+      display: flex; flex-wrap: wrap;
+      justify-content: center; gap: 20px;
+    }
+    .menu-item {
+      width: 220px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 15px;
+      padding: 10px;
+      transition: 0.3s;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    }
+    .menu-item:hover {transform: scale(1.05);}
+    .menu-item img {
+      width: 100%; border-radius: 15px;
+      height: 150px; object-fit: cover;
+    }
+    .menu-item button {
+      margin: 5px;
+      background: #ffd700;
+      color: #000;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .menu-item button:hover {
+      background: #fff;
+      transform: scale(1.1);
+    }
+    .wishlist-btn {background: #fff; color: #000;}
+    .wishlist-btn.active {color: red; background: #ffdede;}
+
+    .top-buttons {
+      margin-top: 20px;
+    }
+    .top-buttons button {
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 20px;
+      padding: 10px 18px;
+      margin: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .top-buttons button:hover {
+      background: #ffd700;
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🍔 FoodieExpress</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="restaurant.html" style="color:#ffd700;">Restaurants</a>
+       <a href="wishlist.html">Wishlist</a>
+      <a href="cart.html">🛒 Cart</a>
+    </nav>
+  </header>
+
+  <section class="restaurants" id="restaurantList"></section>
+
+  <section class="menu" id="menuSection">
+    <h2 id="menuTitle">Menu</h2>
+    <div class="top-buttons">
+      <button onclick="goBack()">⬅ Back</button>
+      <button onclick="viewCart()">🛒 View Cart</button>
+    </div>
+    <div class="menu-items" id="menuItems"></div>
+  </section>
+
+  <script>
+    const restaurants = [
+      {name:"PizzaHut", cuisine:"Italian, Fast Food", img:"https://png.pngtree.com/thumb_back/fh260/background/20240720/pngtree-taking-slice-picture-of-prepared-delicious-pizza-with-sausage-rings-and-image_15902897.jpg"},
+      {name:"KFC", cuisine:"Fried Chicken", img:"https://media.istockphoto.com/id/1297771706/photo/plate-of-delectable-golden-brown-crispy-fried-chickens-on-wooden-background.jpg?s=612x612&w=0&k=20&c=7Z5Shac-WD7uIAIeplTW_Rzb_wD0snwfFXyflVBO9eI="},
+      {name:"Starbucks", cuisine:"Coffee, Beverages", img:"https://t4.ftcdn.net/jpg/01/05/90/77/360_F_105907729_4RzHYsHJ2UFt5koUI19fc6VzyFPEjeXe.jpg"},
+      {name:"Biriyani", cuisine:"Biriyani rice, Fried chicken", img:"https://static.vecteezy.com/system/resources/thumbnails/040/703/949/small/ai-generated-royal-feast-master-the-art-of-chicken-biryani-at-home-generative-ai-photo.jpg"},
+      {name:"Subway", cuisine:"Sandwiches", img:"https://png.pngtree.com/thumb_back/fh260/background/20240812/pngtree-tortilla-sandwiches-served-image_16130172.jpg"},
+      {name:"Burger King", cuisine:"Burgers", img:"https://media.istockphoto.com/id/1309352410/photo/cheeseburger-with-tomato-and-lettuce-on-wooden-board.jpg?s=612x612&w=0&k=20&c=lfsA0dHDMQdam2M1yvva0_RXfjAyp4gyLtx4YUJmXgg="},
+      {name:"Ice Creams", cuisine:"Ice Cream", img:"https://www.shutterstock.com/image-photo/colorful-bright-ice-cream-on-600nw-2480989599.jpg"},
+      {name:"Barbeque Nation", cuisine:"Grill", img:"https://media-cdn.tripadvisor.com/media/photo-s/01/9b/00/c7/barbeque-nation.jpg"},
+      {name:"Mainland China", cuisine:"Chinese", img:"https://i0.wp.com/sturfrybox.com/wp-content/uploads/2024/02/Exploring-the-Delights-of-Indo-Chinese-Cuisine.png?resize=606%2C606&ssl=1"},
+      {name:"CCD", cuisine:"Cafe, Snacks", img:"https://www.shutterstock.com/image-photo/diwali-sweet-salty-snacks-food-260nw-720048790.jpg"}
+    ];
+
+    const foodImages = {
+      "PizzaHut": [
+        "https://static.vecteezy.com/system/resources/previews/030/660/303/large_2x/pizza-with-white-background-high-quality-ultra-hd-free-photo.jpg",
+        "https://media.istockphoto.com/id/1048400936/photo/whole-italian-pizza-on-wooden-table-with-ingredients.jpg?s=612x612&w=0&k=20&c=_1GwSXSjFeC06w3MziyeqRk5Lx-FMXUZzCpxEOoHyzQ=",
+        "https://img.lovepik.com/photo/50077/4812.jpg_wh860.jpg",
+        "https://content.jdmagicbox.com/v2/comp/mumbai/y3/022pxx22.xx22.150611144831.b1y3/catalogue/pizza-caprinca-juhu-mumbai-home-delivery-restaurants-1ylxznxpkr.jpg",
+        "https://w0.peakpx.com/wallpaper/688/863/HD-wallpaper-pizza-new-food-other.jpg",
+        "https://img.lovepik.com/photo/48029/9242.jpg_wh860.jpg",
+        "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/12/55/32/7c/pizza-is-special-in-cafe.jpg?w=900&h=-1&s=1",
+        "https://images6.alphacoders.com/304/304628.jpg",
+        "https://media.istockphoto.com/id/1427212489/photo/pizza-hawaiian-cheese-on-wood-table-homemade-food-concept.jpg?s=612x612&w=0&k=20&c=Z2UdWXfFQfKJf-Sfp0Edf679NvQ_fCceKZQKB2cPU40=",
+        "https://www.savingdessert.com/wp-content/uploads/2014/06/Pizza-Dough-15-800x533.jpg",
+        "https://b.zmtcdn.com/data/pictures/3/21021223/366372edc2b1bbdc4e44a80d4973334c_featured_v2.jpg",
+        "https://images7.alphacoders.com/596/thumb-1920-596343.jpg",
+        "https://thumbs.dreamstime.com/b/chicken-pizza-pan-spicy-125364336.jpg"
+      ],
+      "KFC": [
+        "https://innismaggiore.com/assets/Blogs/kfcs-positioning-strategy-innis-maggiore.jpg",
+        "https://image.entabe.jp/upload/20210929/images/kfc-share-box1.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/KFC_Double_Down_%22Sandwich%22.jpg/1200px-KFC_Double_Down_%22Sandwich%22.jpg",
+        "https://www.indianhealthyrecipes.com/wp-content/uploads/2014/11/kfc-chicken-recipe-500x500.jpg",
+        "https://media.gettyimages.com/id/2084803204/photo/kfc-chicken-is-seen-in-a-bucket-in-this-illustration-photo-taken-in-poland-on-march-17-2024.jpg?s=612x612&w=gi&k=20&c=ELPZ2I_nRAbD8yIE3zQBk_Tuu12toszftzw07OXDWfo=",
+        "https://orderserv-kfc-assets.yum.com/15895bb59f7b4bb588ee933f8cd5344a/images/items/xl/D-PR00002095.jpg?ver=16.66",
+        "https://img.freepik.com/free-photo/fried-chicken-french-fries-black-cement-floor_1150-28542.jpg",
+        "https://www.shutterstock.com/image-photo/kfc-popular-fast-food-chain-260nw-2303164163.jpg",
+        "https://www.mashed.com/img/gallery/heres-how-many-kfc-employees-actually-know-the-secret-recipe/l-intro-1640005808.jpg",
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZHXb_KliYHjAOu-olHrKLQ1oY5MrNdsbDwr6x0L30oEEg8_dnpPLjDiVZ0HHBc8RLkQw&usqp=CAU",
+        "https://static.iwmbuzz.com/wp-content/uploads/2021/07/craving-for-kfc-chicken-bring-kfc-home-with-these-recipes-920x518.jpg",
+        "https://img.freepik.com/free-photo/crispy-fried-chicken-plate-with-salad-carrot_1150-20212.jpg?semt=ais_hybrid&w=740&q=80",
+      ],
+      "Starbucks": [
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRj8ax_lLCLSa6y81wdIIEpn2dZETkZlGb0ag&s",
+        "https://plus.unsplash.com/premium_photo-1675435644687-562e8042b9db?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Y29mZmVlfGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=600",
+        "https://images.unsplash.com/photo-1509042239860-f550ce710b93?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8Y29mZmVlfGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=600",
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTTxqAQqo0BrtBRHRZQR86LhxqYwBAiLG2OEg&s",
+        "https://cdn.thecoolist.com/wp-content/uploads/2022/01/Types-of-Coffee-Americano.png",
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTQ4PWUgMmQKBlZmOfmrY5iN80-9d404-A5A&s",
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTjliVfee-yTUmzAYGihsd2cv1b371QZIL2Dg&s",
+        "https://c.ndtvimg.com/2023-10/kboi08o8_coffee_625x300_30_October_23.jpg?im=FaceCrop,algorithm=dnn,width=545,height=307",
+        "https://i0.wp.com/www.chitrasfoodbook.com/wp-content/uploads/2016/02/cold-coffee-1.jpg?w=1200&ssl=1",
+        "https://www.awesomecuisine.com/wp-content/uploads/2023/10/Flat-White.jpeg",
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4uah1opuUY66eBrzafpcKsA9RQYw5ADcz_w&s",
+        "https://cdn.thecoolist.com/wp-content/uploads/2022/01/Types-of-Coffee-Mocha.png",
+        "https://storypick.com/wp-content/uploads/2016/03/CAPPUCCINO-COFFEE.jpg"
+      ],
+      "Biriyani": [
+        "https://www.shutterstock.com/image-photo/hyderabadi-chicken-biryani-aromatic-flavorful-600nw-2496773241.jpg",
+        "https://media.istockphoto.com/id/1410130688/photo/mutton-biryani-served-in-a-golden-dish-isolated-on-dark-background-side-view-indian-food.jpg?s=612x612&w=0&k=20&c=ueFrghYZuKAty-rFVe5dtMtNIbn0jaUsSvCUwTVOmd8=",
+        "https://img.lovepik.com/photo/48030/8053.jpg_wh860.jpg",
+        "https://wallpapers.com/images/hd/enticing-beef-biryani-alxjyx8lqihcmcfx.jpg",
+        "https://img.lovepik.com/photo/48030/8054.jpg_wh860.jpg",
+        "https://t3.ftcdn.net/jpg/06/08/84/24/360_F_608842413_hdYadp6uSC7c7pq6LJew9s8gPnRSgjln.jpg",
+        "https://media.istockphoto.com/id/1345624336/photo/chicken-biriyani.jpg?s=612x612&w=0&k=20&c=adU_N0P-1SKMQLZu5yu7aPknfLLgbViI8XILqLP92A4=",
+        "https://cdn.pixabay.com/photo/2022/02/12/15/05/biryani-7009127_1280.jpg",
+        "https://salasdaily.com/cdn/shop/products/chickenbiryani_f9f1a2b9-c712-40a3-98d6-a317be5d9e72.jpg?v=1671698877",
+        "https://www.awesomecuisine.com/wp-content/uploads/2009/10/Prawn-Biryani.jpg",
+        "https://media.istockphoto.com/id/1959471674/photo/indian-biryani-food-spicy-mutton-and-chicken-biryani-food-arab-food-kabsah-mandi-or-kabsa.jpg?s=612x612&w=0&k=20&c=1zopFGWJ0F_uzPNqby3hsy3G7ZwqCdNYNutx5Xv_jIU=",
+        "https://static.vecteezy.com/system/resources/previews/041/888/494/large_2x/chicken-biryani-or-biriyani-served-in-plate-isolated-on-table-top-view-indian-spicy-food-photo.jpg"
+      ],
+      
+"Subway": [
+        "https://media.gettyimages.com/id/184354422/photo/club-sandwich.jpg?s=612x612&w=gi&k=20&c=J631Y19uKKANKLGKoIvcjQzymA8D-xwNv37nXjPwgX0=",
+        "https://media.istockphoto.com/id/1397193477/photo/club-sandwich-made-with-bacon-ham-turkey-cheese-lettuce-and-tomato.jpg?s=612x612&w=0&k=20&c=fjNyxTEA0L88bqENs8_SKMnfAOyWlNPGxLIxz9nsSss=",
+        "https://c.ndtvimg.com/2023-01/bce3je8g_sandwich_625x300_22_January_23.jpg?im=FaceCrop,algorithm=dnn,width=1200,height=675",
+        "https://c.ndtvimg.com/2022-08/8gehbcdg_sandwich_625x300_24_August_22.jpg?im=FeatureCrop,algorithm=dnn,width=620,height=350?im=FaceCrop,algorithm=dnn,width=1200,height=886",
+        "https://t4.ftcdn.net/jpg/03/32/76/85/360_F_332768568_NCMldPxcZGGjMwoKm6EJlGGg8U9Ggqet.jpg",
+        "https://png.pngtree.com/thumb_back/fh260/background/20240812/pngtree-tortilla-sandwiches-served-image_16130172.jpg",
+        "https://www.shutterstock.com/image-photo/vegetable-toste-sandwich-type-veg-600w-2189179493.jpg",
+        "https://i.pinimg.com/736x/ed/1f/cc/ed1fccf60594a387f6e2d059f3d3120a.jpg",
+        "https://png.pngtree.com/png-clipart/20241121/original/pngtree-sandwich-png-image_17279491.png",
+        "https://png.pngtree.com/png-clipart/20240927/original/pngtree-sandwich-png-image_16108271.png",
+        "https://static.vecteezy.com/system/resources/thumbnails/053/699/791/small/simple-sandwich-with-whole-grain-bread-lettuce-tomato-hummus-on-wooden-board-photo.jpg",
+        "https://www.pngplay.com/wp-content/uploads/2/Grilled-Sandwich-PNG-HD-Quality.png"
+      ],
+      
+"Burger King": [
+        "https://images.unsplash.com/photo-1571091718767-18b5b1457add?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTF8fGJ1cmdlcnxlbnwwfHwwfHx8MA%3D%3D&fm=jpg&q=60&w=3000",
+        "https://images.unsplash.com/photo-1610970878459-a0e464d7592b?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8aGFtYnVyZ2VyfGVufDB8fDB8fHww&fm=jpg&q=60&w=3000",
+        "https://www.shutterstock.com/image-photo/homemade-beef-burger-cheese-pickles-600nw-1775277722.jpg",
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQL0-VopzHYfKRA4p53KuQXSt2t7W9IAEhlNKELrooV80QnNr5dvwUCMsOzid8ttX4na8g&usqp=CAU",
+        "https://www.shutterstock.com/image-photo/perfect-hamburger-classic-burger-american-600nw-2536805389.jpg",
+        "https://media.istockphoto.com/id/1254672762/photo/delicious-homemade-hamburger-and-french-fries.jpg?s=612x612&w=0&k=20&c=9BgdcWXRMb8hPZd2049StXFqvhDRq3izLkXK7Cq2C9s=",
+        "https://media.istockphoto.com/id/617364554/photo/hamburger-with-fries.jpg?s=612x612&w=0&k=20&c=t8fMIRewNFRU7YSMNWIx2axoyZNjsh0cxHM4vYMALf8=",
+        "https://media.istockphoto.com/id/177556385/photo/delicious-fresh-cooked-burger-with-a-side-of-french-fries.jpg?s=612x612&w=0&k=20&c=3XpWxXdJnSvV_3h0WNl579_JEHkHXOH1o8DTyCRXM7c=",
+        "https://images.pexels.com/photos/2983101/pexels-photo-2983101.jpeg?cs=srgb&dl=pexels-jonathanborba-2983101.jpg&fm=jpg",
+        "https://images.pexels.com/photos/1639557/pexels-photo-1639557.jpeg?cs=srgb&dl=pexels-valeriya-1639557.jpg&fm=jpg",
+        "https://i.pinimg.com/736x/c9/ac/6f/c9ac6f395ee2f704cef42c45f571517f.jpg",
+        "https://media.istockphoto.com/id/496389174/photo/delicious-hamburgers.jpg?s=612x612&w=0&k=20&c=vnRqLGfUhTIdcuBH9kr60nPXpd4lTZeSOeZkAsG_G5w=",
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXrH48u_lqKta7O8SdFNaJasM4o8vCb5sDucWaymu6g4exr9pjsEPT_n89LwUavc4KPu8&usqp=CAU"
+      ],
+      "Ice Creams": [
+        "https://media.gettyimages.com/id/135170559/photo/icecream-three-balls-in-wafer.jpg?s=612x612&w=gi&k=20&c=LbCZDIfD-XaDvsmx9cVMOAiMsqWPWR969p7D-akC2dg=",
+        "https://images.pexels.com/photos/3631/summer-dessert-sweet-ice-cream.jpg?cs=srgb&dl=pexels-jeshoots-3631.jpg&fm=jpg",
+        "https://png.pngtree.com/thumb_back/fh260/background/20230527/pngtree-the-best-ice-cream-flavors-for-men-image_2688221.jpg",
+        "https://media.gettyimages.com/id/168589284/photo/chocolate-ice-cream.jpg?s=612x612&w=gi&k=20&c=qqycY7Yl-Uid5RKQ8GeKYM2x-1NvRFolHTNjLRZU0E0=",
+        "https://media.gettyimages.com/id/936205772/photo/chocolate-ice-cream-in-a-glass-cup.jpg?s=612x612&w=gi&k=20&c=X6JM8xgxZERk09c3hjevcyh6ogsOPDij1yuAyW-9t-0=",
+        "https://www.shutterstock.com/image-photo/gourmet-summer-dessert-artisanal-craft-260nw-1647372625.jpg",
+        "https://img.freepik.com/premium-photo/ice-cream-scoops-bowl-mixed-ice-cream-ice-cream-cup-black-background_64762-40.jpg",
+        "https://i.pinimg.com/736x/b1/26/26/b1262643b1c8a5a5a8903db02f5a7dca.jpg",
+        "https://t3.ftcdn.net/jpg/11/42/56/84/360_F_1142568462_V2rTAe3ZodVAEZpxnmov9UmGxI0TRbNF.jpg",
+        "https://media.istockphoto.com/id/962816332/photo/three-ice-cream-sundaes.jpg?s=612x612&w=is&k=20&c=D6Aipc4i5sc2whkUgFcFPxisOCeAY6pT0sqEOd4i4nA=",
+        "https://media.istockphoto.com/id/179575219/photo/ice-cream-cup-with-topping-and-cookies-isolated.jpg?s=612x612&w=is&k=20&c=KEkL-H7EtBpmf4sdgN3X4aycLCHy4ik2KdLtqjXyF6M=",
+        "https://e7.pngegg.com/pngimages/450/279/png-clipart-three-magnum-ice-creams-ice-cream-cones-magnum-ice-cream-bar-ice-cream-s-cream-food-thumbnail.png"
+      ],
+      
+"Barbeque Nation": [
+        "https://www.shutterstock.com/image-photo/paneer-tikka-kabab-red-sauce-600nw-423352075.jpg",
+        "https://imgstaticcontent.lbb.in/lbbnew/wp-content/uploads/sites/2/2017/08/09222810/BarbequeNation2.jpg",
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQbdsetCmxpYmugl-uUpwsdXlGZfXixmO-0d9-JX1_OwdtwywgUN4K5eFYUXYh1elfx8aw&usqp=CAU",
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR0CufPIcbHexOPBH_G6tK9m9O46IUyo8goTxiSsm6e9u_BAgVjFh1hH9yXaBXh1UpMZKM&usqp=CAU",
+        "https://admin.pacificmalls.in/uploads/shopping/1738304062_BBQ%20Nation%20Banner.png",
+        "https://images.jdmagicbox.com/v2/comp/bangalore/r6/080pxx80.xx80.150216153212.y5r6/catalogue/100-feet-bbq-lounge-koramangala-bangalore-barbeque-restaurants-wwfu496y2j.jpg",
+        "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_366/RX_THUMBNAIL/IMAGES/VENDOR/2025/4/21/a8f4c3dc-5d37-48ef-ad4c-0dee090ed0a7_1082313.jpg",
+        "https://things2.do/blogs/wp-content/uploads/2022/07/DSC08385-Copy.jpg",
+        "https://im.whatshot.in/img/2021/Feb/barbeque-nation-mumbai-1612386168.jpg?w=375&h=375&q=60&wp=1",
+        "https://ibgnews.com/wp-content/uploads/2017/09/BBQ-Nation.jpg",
+        "https://images.jdmagicbox.com/v2/comp/chennai/d5/044pxx44.xx44.190204171121.g1d5/catalogue/oh-my-grill-thuraipakkam-chennai-restaurants-vq8e0r47nf-250.jpg",
+        "https://content.jdmagicbox.com/comp/bargarh/q3/9999p6646.6646.220618203658.w3q3/catalogue/barbecue-station-bargarh-barbeque-restaurants-3vsbtypfnf-250.jpg"
+      ],
+      
+"Mainland China": [
+        "https://images.unsplash.com/photo-1585032226651-759b368d7246?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Y2hpbmVzZSUyMGZvb2R8ZW58MHx8MHx8fDA%3D&fm=jpg&q=60&w=3000",
+        "https://crispyfriedopinions.com/wp-content/uploads/sites/105/2019/03/MainlandChina_1p.jpeg",
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3Xr7tKHIYnPVQbZDUl8j_J4rensGsff6O-A&s",
+        "https://foodiak.wordpress.com/wp-content/uploads/2016/10/wp-1476033648804.jpg?w=816",
+        "https://b.zmtcdn.com/data/pictures/chains/5/34895/bdcb0ee705d741b5275e5ec3f47aba2a.jpg?fit=around|750:500&crop=750:500;*,*",
+        "https://static.toiimg.com/thumb/53061061/Mainland-China.jpg?width=1200&height=900",
+        "https://www.eatthis.com/wp-content/uploads/sites/4/2019/02/general-tso-chicken.jpg?quality=82&strip=all&w=150&h=150&crop=1",
+        "https://i.ytimg.com/vi/uR7BTlgMZw4/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLCn7eGnPTIc8aF3bAVc7lrG3pDfKg",
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTU25T5M3yiOogog-9wCAyaGTiQ4jZqiqbnP-T8jM5RQQtKold-E_A-OLO2FjzAspVxvYA&usqp=CAU",
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYc77dheKXCCqBXYZKmQyN4Kgq19XofQh_8ARPZXhEY771H_2j3y2JMzCo2sU4YYlh3IU&usqp=CAU",
+        "https://indiabeckons.co.in/wp-content/uploads/2018/02/feature-image-696x479.png",
+        "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTB8fGNoaW5lc2UlMjBmb29kfGVufDB8fDB8fHww&fm=jpg&q=60&w=3000"
+      ],
+      
+"CCD": [
+        "https://assets.unileversolutions.com/v1/99096436.jpg",
+        "https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.justdial.com%2FBangalore%2FMr-Kulukki-Resto-Cafe-Opposite-Kns-Institute-Of-Technology-Yelahanka%2F080PXX80-XX80-240227220402-G4H4_BZDET%2Fphotos%3Fsource%3DSHARE%26amp%3D1&psig=AOvVaw01Sfw_BwDGQQvge0-OoTQC&ust=1762006419032000&source=images&cd=vfe&opi=89978449&ved=0CBUQjRxqFwoTCNi17cjPzpADFQAAAAAdAAAAABAL",
+        "https://assets.cntraveller.in/photos/60ba1b8f002baf698cc6738a/16:9/w_1024%2Cc_limit/JK1YXB.jpg",
+        "https://m.media-amazon.com/images/X/bxt1/M/Obxt1xKWWNcISy9._SL828_QL90_FMwebp_.jpg",
+        "https://stores.cafedelhiheights.com/wp-content/uploads/2024/06/CDH-Common-Slider-Image-6.jpg",
+        "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_366/FOOD_CATALOG/IMAGES/CMS/2025/7/24/cf40be24-c22d-4fe1-b2de-85c67204de2c_45a61127-6b4d-4e55-8769-c7327c3d7171.png",
+        "https://cameocafe.in/wp-content/uploads/2025/02/Untitled-design-6-1.png",
+        "https://static.vecteezy.com/system/resources/previews/013/934/152/non_2x/indian-tea-time-snacks-in-group-sev-chivda-farsan-mixture-bakarwadi-served-in-different-bowls-free-photo.jpg",
+        "https://www.rewardsnetwork.com/wp-content/uploads/2017/12/FIRSTSnacksAsDaypart_1.jpg",
+        "https://images.herzindagi.info/image/2019/May/beer-cafe-part-recipes.jpg",
+        "https://www.shutterstock.com/image-photo/fresh-homemade-cinnamon-rolls-buns-260nw-1687829485.jpg",
+        "https://m.media-amazon.com/images/X/bxt1/M/Pbxt1xySmqmkWKl._SL828_QL90_FMwebp_.jpg"
+      ]
+  
+
+      
+    };
+
+    const restaurantList = document.getElementById('restaurantList');
+    const menuSection = document.getElementById('menuSection');
+    const menuItems = document.getElementById('menuItems');
+    const menuTitle = document.getElementById('menuTitle');
+
+    restaurants.forEach(res => {
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.dataset.restaurant = res.name;
+      div.innerHTML = `
+        <img src="${res.img}" alt="${res.name}">
+        <div class="card-content"><h3>${res.name}</h3><p>${res.cuisine}</p></div>`;
+      div.onclick = () => showMenu(res.name);
+      restaurantList.appendChild(div);
+    });
+
+    function showMenu(restaurant) {
+      restaurantList.style.display = 'none';
+      menuSection.classList.add('active');
+      menuTitle.textContent = restaurant + " Menu";
+      menuItems.innerHTML = '';
+
+      const imgs = foodImages[restaurant] || Array(10).fill("https://source.unsplash.com/400x300/?food");
+
+      imgs.forEach((img, i) => {
+        const price = Math.floor(Math.random() * 200) + 100;
+        const item = { name: `${restaurant} Special ${i+1}`, price, img };
+        const div = document.createElement('div');
+        div.className = 'menu-item';
+        div.innerHTML = `
+          <img src="${item.img}">
+          <h4>${item.name}</h4>
+          <p>₹${item.price}</p>
+          <button onclick='addToCart(${JSON.stringify(item)})'>🛒 Add to Cart</button>
+          <button class='wishlist-btn' onclick='toggleWishlist(this, ${JSON.stringify(item)})'>🤍 Wishlist</button>`;
+        menuItems.appendChild(div);
+      });
+    }
+
+    function goBack() {
+      restaurantList.style.display = 'grid';
+      menuSection.classList.remove('active');
+    }
+
+    function viewCart() {
+      window.location.href = 'cart.html';
+    }
+
+    function addToCart(item) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const existing = cart.find(c => c.name === item.name);
+      if (existing) existing.quantity++;
+      else cart.push({ ...item, quantity: 1 });
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert("🛒 Added to cart!");
+    }
+
+    function toggleWishlist(btn, item) {
+      let wish = JSON.parse(localStorage.getItem("wishlist")) || [];
+      const exists = wish.find(w => w.name === item.name);
+      if (exists) {
+        wish = wish.filter(w => w.name !== item.name);
+        btn.innerHTML = "🤍 Wishlist";
+        btn.classList.remove("active");
+      } else {
+        wish.push(item);
+        btn.innerHTML = "❤️ Added";
+        btn.classList.add("active");
+      }
+      localStorage.setItem("wishlist", JSON.stringify(wish));
+    }
+  </script>
+</body>
+</html>

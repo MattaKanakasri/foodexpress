@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodieExpress | Wishlist</title>
+  <style>
+    * {margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif;}
+    body {
+      background: linear-gradient(135deg, #ff8a00, #e52e71);
+      background-size: 300% 300%;
+      animation: gradientMove 10s infinite alternate ease-in-out;
+      color: #fff;
+      overflow-x: hidden;
+    }
+    @keyframes gradientMove {
+      0% {background-position: 0% 50%;}
+      100% {background-position: 100% 50%;}
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 50px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 1000;
+    }
+    header h1 {font-size: 2em; font-weight: 700;}
+    nav a {
+      color: #fff; text-decoration: none; margin: 0 15px;
+      font-weight: 500; transition: 0.3s;
+    }
+    nav a:hover {color: #ffd700; transform: scale(1.1);}
+
+    .wishlist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 25px;
+      padding: 40px;
+    }
+
+    .wishlist-item {
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+      transition: 0.5s;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    .wishlist-item:hover {transform: translateY(-8px) scale(1.05);}
+    .wishlist-item img {width: 100%; height: 180px; object-fit: cover;}
+    .wishlist-item-content {padding: 15px;}
+    .wishlist-item-content h3 {margin-bottom: 5px; font-size: 1.4em;}
+    .wishlist-item-content p {font-size: 0.95em; opacity: 0.8;}
+
+    .wishlist-item button {
+      margin: 5px;
+      background: #ffd700;
+      color: #000;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .wishlist-item button:hover {
+      background: #fff;
+      transform: scale(1.1);
+    }
+    .remove-btn {background: #ff4d4d; color: #fff;}
+    .remove-btn:hover {background: #cc0000;}
+
+    .empty-wishlist {
+      text-align: center;
+      padding: 100px 20px;
+      font-size: 1.5em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🍔 FoodieExpress</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="restaurant.html">Restaurants</a>
+      <a href="wishlist.html" style="color:#ffd700;">Wishlist</a>
+      <a href="cart.html">🛒 Cart</a>
+    </nav>
+  </header>
+
+  <section class="wishlist" id="wishlistContainer">
+    <!-- Wishlist items will be loaded here -->
+  </section>
+
+  <script>
+    const wishlistContainer = document.getElementById('wishlistContainer');
+
+    // ✅ Load Wishlist
+    function loadWishlist() {
+      const wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+      wishlistContainer.innerHTML = '';
+
+      if (wishlist.length === 0) {
+        wishlistContainer.innerHTML = '<div class="empty-wishlist">Your wishlist is empty! 💔</div>';
+        return;
+      }
+
+      wishlist.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'wishlist-item';
+        div.innerHTML = `
+          <img src="${item.img}" alt="${item.name}">
+          <div class="wishlist-item-content">
+            <h3>${item.name}</h3>
+            <p>₹${item.price}</p>
+            <button onclick="addToCart(${index})">🛒 Add to Cart</button>
+            <button class="remove-btn" onclick="removeFromWishlist(${index})">Remove</button>
+          </div>`;
+        wishlistContainer.appendChild(div);
+      });
+    }
+
+    // ✅ Add to cart
+    function addToCart(index) {
+      const wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+      const item = wishlist[index];
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const existing = cart.find(c => c.name === item.name);
+      if (existing) existing.quantity++;
+      else cart.push({ ...item, quantity: 1 });
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert("🛒 Added to cart!");
+    }
+
+    // ✅ Remove from wishlist
+    function removeFromWishlist(index) {
+      let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+      wishlist.splice(index, 1);
+      localStorage.setItem("wishlist", JSON.stringify(wishlist));
+      loadWishlist();
+    }
+
+    // ✅ Load wishlist only once when page opens
+    document.addEventListener("DOMContentLoaded", loadWishlist);
+  </script>
+</body>
+</html>

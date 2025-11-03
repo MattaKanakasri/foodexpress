@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodieExpress | Track Order</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * {margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif;}
+    body {
+      background: linear-gradient(135deg, #ff8a00, #e52e71, #8a2be2);
+      background-size: 400% 400%;
+      animation: gradientShift 15s infinite ease-in-out;
+      color: #fff;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes gradientShift {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 50px;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 1000;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    header h1 {font-size: 2em; font-weight: 700; text-shadow: 0 2px 5px rgba(0,0,0,0.3);}
+    nav a {
+      color: #fff; text-decoration: none; margin: 0 15px;
+      font-weight: 500; transition: all 0.3s ease;
+    }
+    nav a:hover {color: #ffd700; transform: scale(1.1); text-shadow: 0 0 10px #ffd700;}
+
+    .tracker-container {
+      flex: 1;
+      padding: 40px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    .tracker-card {
+      background: rgba(255,255,255,0.15);
+      border-radius: 25px;
+      padding: 30px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+      max-width: 700px;
+      width: 100%;
+      text-align: center;
+      animation: slideInUp 1.2s ease-out;
+      position: relative;
+      overflow: hidden;
+    }
+    @keyframes slideInUp {
+      from {opacity: 0; transform: translateY(50px) scale(0.9);}
+      to {opacity: 1; transform: translateY(0) scale(1);}
+    }
+    .tracker-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,215,0,0.1) 0%, transparent 70%);
+      animation: glow 4s infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes glow {0% {opacity: 0.5;} 100% {opacity: 1;}}
+    .tracker-card h2 {margin-bottom: 20px; font-size: 2.5em; color: #ffd700; text-shadow: 0 2px 10px rgba(0,0,0,0.5);}
+    .order-details {
+      background: rgba(255,255,255,0.1);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .order-details h3 {margin-bottom: 10px; color: #ffd700; font-size: 1.5em;}
+    .order-details p {margin: 5px 0; opacity: 0.9; font-size: 1em;}
+    .progress-bar {
+      width: 100%;
+      height: 15px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 20px 0;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ffd700, #ff8a00, #e52e71);
+      width: 0%;
+      transition: width 2s ease-in-out;
+      border-radius: 10px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {0% {box-shadow: 0 0 10px rgba(255,215,0,0.5);} 50% {box-shadow: 0 0 20px rgba(255,215,0,0.8);} 100% {box-shadow: 0 0 10px rgba(255,215,0,0.5);}}
+    .status-steps {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .step {
+      flex: 1;
+      text-align: center;
+      font-size: 0.9em;
+      opacity: 0.7;
+      transition: all 0.5s ease;
+      position: relative;
+    }
+    .step.active {
+      opacity: 1;
+      color: #ffd700;
+      font-weight: 600;
+      animation: bounce 0.6s ease;
+    }
+    @keyframes bounce {0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-10px);} 60% {transform: translateY(-5px);}}
+    .step-icon {
+      font-size: 2em;
+      margin-bottom: 5px;
+      display: block;
+    }
+    .countdown {
+      font-size: 1.2em;
+      color: #ffd700;
+      margin: 10px 0;
+      font-weight: bold;
+    }
+    .mini-map {
+      width: 100%;
+      height: 200px;
+      border-radius: 15px;
+      margin: 20px 0;
+      background: rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .mini-map iframe {width: 100%; height: 100%; border-radius: 15px;}
+    .bike-runner {
+      position: absolute;
+      top: 50%;
+      left: 10%;
+      transform: translateY(-50%);
+      font-size: 2em;
+      color: #ffd700;
+      transition: left 2s ease-in-out, transform 0.5s ease;
+      z-index: 10;
+      animation: bikeRun 1s infinite alternate;
+      text-shadow: 0 0 10px rgba(255,215,0,0.8);
+    }
+    @keyframes bikeRun {
+      0% {transform: translateY(-50%) scale(1);}
+      50% {transform: translateY(-50%) scale(1.1);}
+      100% {transform: translateY(-50%) scale(1);}
+    }
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .btn {
+      background: #8a2be2;
+      color: #fff;
+      border: none;
+      border-radius: 25px;
+      padding: 15px 30px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1em;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255,255,255,0.3);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    .btn:hover::before {width: 300px; height: 300px;}
+    .btn:hover {background: #7a1fb8; transform: scale(1.05); box-shadow: 0 5px 15px rgba(138,43,226,0.5);}
+    .reorder-btn {background: #28a745;}
+    .reorder-btn:hover {background: #218838;}
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #ffd700;
+      color: #000;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      display: none;
+      z-index: 1001;
+      animation: slideInRight 0.5s ease;
+    }
+    @keyframes slideInRight {from {transform: translateX(100%);} to {transform: translateX(0);}}
+    .no-order {
+      font-size: 1.5em;
+      opacity: 0.8;
+      animation: fadeIn 1s ease;
+    }
+    .no-order a {color: #ffd700; text-decoration: none; font-weight: bold;}
+    .no-order a:hover {text-decoration: underline;}
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(5px);
+      margin-top: auto;
+    }
+    footer p {opacity: 0.7;}
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.6);
+      backdrop-filter: blur(5px);
+      animation: fadeIn 0.3s ease;
+    }
+    .modal-content {
+      background: #fff;
+      margin: 10% auto;
+      padding: 20px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 400px;
+      color: #000;
+      text-align: center;
+      animation: zoomIn 0.3s ease;
+    }
+    @keyframes zoomIn {from {transform: scale(0.8); opacity: 0;} to {transform: scale(1); opacity: 1;}}
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .close:hover {color: #000;}
+    @media (max-width: 768px) {
+      .tracker-card {padding: 20px;}
+      .status-steps {flex-direction: column;}
+      .buttons {flex-direction: column;}
+      .bike-runner {font-size: 1.5em;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><i class="fas fa-utensils"></i> FoodieExpress</h1>
+    <nav>
+      <a href="index.html"><i class="fas fa-home"></i> Home</a>
+      <a href="restaurant.html"><i class="fas fa-store"></i> Restaurants</a>
+      <a href="wishlist.html"><i class="fas fa-heart"></i> Wishlist</a>
+      <a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a>
+      <a href="tracker.html" style="color:#ffd700;"><i class="fas fa-map-marker-alt"></i> Track Order</a>
+    </nav>
+  </header>
+
+  <div class="tracker-container">
+    <div class="tracker-card" id="trackerCard">
+      <!-- Content will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Notification Bell -->
+  <div class="notification" id="notification">
+    <i class="fas fa-bell"></i> Order status updated!
+  </div>
+
+  <!-- Support Modal -->
+  <div id="supportModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h3>Contact Support</h3>
+      <p><i class="fas fa-phone"></i> Call: +1-800-FOODIE</p>
+      <p><i class="fas fa-envelope"></i> Email: support@foodieexpress.com</p>
+      <p><i class="fas fa-clock"></i> Available 24/7</p>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2023 FoodieExpress. All rights reserved. <i class="fas fa-heart" style="color: #e52e71;"></i></p>
+  </footer>
+
+  <script>
+    const trackerCard = document.getElementById('trackerCard');
+    const notification = document.getElementById('notification');
+    const modal = document.getElementById('supportModal');
+    let progress = 0;
+    const steps = [
+      {name: 'Order Placed', icon: 'fas fa-check-circle'},
+      {name: 'Preparing', icon: 'fas fa-utensils'},
+      {name: 'Out for Delivery', icon: 'fas fa-truck'},
+      {name: 'Delivered', icon: 'fas fa-box-open'}
+    ];
+    let currentStep = 0;
+    let countdownTime = 0;
+
+    function loadTracker() {
+      const orderDetails = JSON.parse(localStorage.getItem("orderDetails"));
+      if (!orderDetails) {
+        trackerCard.innerHTML = '<div class="no-order">No active order found. <a href="cart.html">Place an order</a> first!</div>';
+        return;
+      }
+
+      const { items, paymentMethod, total, estimatedTime, deliveryPerson, location } = orderDetails;
+      countdownTime = estimatedTime * 60; // Convert to seconds
+      const itemsList = items.map(item => `<li><i class="fas fa-utensils"></i> ${item.name} (x${item.quantity}) - ₹${item.price * item.quantity}</li>`).join('');
+
+      trackerCard.innerHTML = `
+        <h2><i class="fas fa-shipping-fast"></i> Track Your Order</h2>
+        <div class="order-details">
+          <h3><i class="fas fa-receipt"></i> Order Details</h3>
+          <p><strong>Items:</strong></p>
+          <ul style="text-align: left; margin: 10px 0;">${itemsList}</ul>
+          <p><strong>Payment Method:</strong> ${paymentMethod === 'online' ? 'Online Payment' : 'Cash on Delivery'}</p>
+          <p><strong>Total:</strong> ₹${total}</p>
+          <p><strong>Delivery Person:</strong> ${deliveryPerson}</p>
+          <p><strong>Location:</strong> ${location}</p>
+        </div>
+        <div class="countdown" id="countdown">Time remaining: Calculating...</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="status-steps">
+          ${steps.map((step, index) => `<div class="step ${index <= currentStep ? 'active' : ''}"><i class="${step.icon} step-icon"></i>${step.name}</div>`).join('')}
+        </div>
+        <div class="mini-map">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3153.835434509374!2d144.9537353153167!3d-37.81627974202153!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6ad642af0f11fd81%3A0xf577d5f7e3e1b7e!2sMelbourne%20CBD!5e0!3m2!1sen!2sau!4v1633072800000!5m2!1sen!2sau" allowfullscreen="" loading="lazy"></iframe>
+          <div class="bike-runner" id="bikeRunner"><i class="fas fa-bicycle"></i></div>
+        </div>
+        <div class="buttons">
+          <button class="btn" onclick="openModal()"><i class="fas fa-headset"></i> Contact Support</button>
+          <button class="btn reorder-btn" onclick="reorder()"><i class="fas fa-redo"></i> Reorder</button>
+        </div>
+      `;
+
+      startCountdown();
+      // Simulate progress
+      const interval = setInterval(() => {
+        progress += Math.random() * 10;
+        if (progress >= 100) {
+          progress = 100;
+          currentStep = 3;
+          clearInterval(interval);
+          showNotification('Order Delivered! 🎉');
+          triggerConfetti();
+          moveBike(100); // Move bike to end
+        } else if (progress > 25 && currentStep < 1) {currentStep = 1; showNotification('Order is being prepared!');}
+        else if (progress > 50 && currentStep < 2) {currentStep = 2; showNotification('Out for Delivery! Bike is on the way!'); moveBike(progress);}
+        else if (progress > 75 && currentStep < 3) currentStep = 3;
+
+        document.getElementById('progressFill').style.width = `${progress}%`;
+        document.querySelectorAll('.step').forEach((step, index) => {
+          step.classList.toggle('active', index <= currentStep);
+        });
+        if (progress > 50) moveBike(progress); // Update bike position
+      }, 2000);
+    }
+
+    function moveBike(progress) {
+      const bike = document.getElementById('bikeRunner');
+      const position = 10 + (progress - 50) * 0.8; // Start moving from 50% progress
+      bike.style.left = `${Math.min(position, 90)}%`; // Cap at 90%
+    }
+
+    function showNotification(message) {
+      notification.innerHTML = `<i class="fas fa-bell"></i> ${message}`;
+      notification.style.display = 'block';
+      setTimeout(() => notification.style.display = 'none', 4000);
+    }
+
+    function triggerConfetti() {
+      // Simple confetti effect
+      for (let i = 0; i < 100; i++) {
+        const confetti = document.createElement('div');
+        confetti.style.position = 'fixed';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.top = '-10px';
+        confetti.style.width = '10px';
+        confetti.style.height = '10px';
+        confetti.style.background = ['#ffd700', '#ff8a00', '#e52e71'][Math.floor(Math.random() * 3)];
+        confetti.style.borderRadius = '50%';
+        confetti.style.animation = 'fall 3s linear';
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 3000);
+      }
+    }
+
+    function startCountdown() {
+      const countdownEl = document.getElementById('countdown');
+      const interval = setInterval(() => {
+        const minutes = Math.floor(countdownTime / 60);
+        const seconds = countdownTime % 60;
+        countdownEl.textContent = `Time remaining: ${minutes}m ${seconds}s`;
+        countdownTime--;
+        if (countdownTime < 0) {
+          clearInterval(interval);
+          countdownEl.textContent = 'Delivered!';
+        }
+      }, 1000);
+    }
+
+    function openModal() {
+      modal.style.display = 'block';
+    }
+
+    function closeModal() {
+      modal.style.display = 'none';
+    }
+
+    function reorder() {
+      alert('Reordering your last order...');
+      window.location.href = 'cart.html';
+    }
+
+    // Load tracker on page load
+    loadTracker();
+  </script>
+</body>
+</html>
